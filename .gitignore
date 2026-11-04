@@ -1,0 +1,29 @@
+# Byggfiler
+build/
+*.o
+*.d
+*.a
+*.so
+
+# Kraschdumpar och sanitizer-loggar
+core
+core.*
+vgcore.*
+*.log
+
+# Debuggning och analys
+.gdb_history
+compile_commands.json
+.cache/
+
+# Editorer
+.vscode/
+.idea/
+*.swp
+*~
+
+# Lokal Claude Code-konfiguration
+.claude/settings.local.json
+
+# Lokala hemligheter
+.env
