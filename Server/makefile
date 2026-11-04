@@ -20,6 +20,8 @@ WARNINGS := -Wall -Wextra -Werror -Wpedantic \
             -Wduplicated-cond -Wduplicated-branches -Wlogical-op
 CFLAGS += $(WARNINGS)
 
+LDLIBS += -lsodium
+
 # Inställningar för sanitizers vid körning, används av make run
 ASAN_ENV := ASAN_OPTIONS=detect_stack_use_after_return=1:strict_string_checks=1:detect_invalid_pointer_pairs=2
 UBSAN_ENV := UBSAN_OPTIONS=print_stacktrace=1
