@@ -22,7 +22,8 @@ enum ClientState
 {
     CLIENT_STATE_HELLO,
     CLIENT_STATE_WAITING_REQUEST,
-    CLIENT_STATE_FLUSH_AND_CLOSE
+    CLIENT_STATE_FLUSH_AND_CLOSE,
+    CLIENT_ERROR_CODE
 };  
 struct client
 {
@@ -40,9 +41,9 @@ struct client
     uint8_t tx_key[crypto_kx_SESSIONKEYBYTES];
     uint64_t rx_nonce;
     uint64_t tx_nonce;
+
+    int error_code;
 };
-
-
 
 struct epoll_event events[MAX_EVENTS];
 static volatile sig_atomic_t running = 1;
@@ -77,12 +78,22 @@ void makeNonBlocking(int fd)
           for (int i = 0; i < n; i++) {
               if (events[i].data.fd == listen_fd) {
                   int conn_fd = accept(listen_fd, NULL, NULL);
-                  if (conn_fd < 0) {
+                    if (conn_fd >= MAX_CLIENTS) {
+                      perror("Too many clients");
+                      close(conn_fd);
+                      continue;
+                  }
+                    if (conn_fd < 0) {
                       if (errno != EAGAIN) {
                           perror("accept");
                       }
                       continue;
                   }
+
+                    if (conn_fd == CLIENT_STATE_FLUSH_AND_CLOSE) {
+                      perror("Client terminated connection");
+                      close(conn_fd);
+                      continue;
                   close(conn_fd); /* tillfälligt */
               }
           }
@@ -98,6 +109,6 @@ int main(void){
 
     char buf[PAYLOAD_BUF_SIZE];
     size_t len = sizeof(buf);
-    receivePayload(buf, len);
+    run_event_loop(-1, -1); // Placeholder for actual epoll_fd and listen_fd
     return 0;
 }
