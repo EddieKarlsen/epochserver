@@ -11,40 +11,8 @@
   #include <sys/socket.h>
   #include <time.h>
   #include <unistd.h>
-
-//globals
-#define LISTEN_PORT 8080
-#define PAYLOAD_BUF_SIZE 1024
-#define MAX_CLIENTS 10
-enum { MAX_EVENTS = 10 };
-
-enum ClientState
-{
-    CLIENT_STATE_HELLO,
-    CLIENT_STATE_WAITING_REQUEST,
-    CLIENT_STATE_FLUSH_AND_CLOSE,
-    CLIENT_ERROR_CODE
-};  
-struct client
-{
-    int fd;
-    enum ClientState state;
-    time_t deadline;
-    uint8_t rx_buf[PAYLOAD_BUF_SIZE];
-    size_t rx_buf_len;
-
-    uint8_t tx_buf[PAYLOAD_BUF_SIZE];
-    size_t tx_buf_len;
-    size_t tx_sent;
-    
-    uint8_t rx_key[crypto_kx_SESSIONKEYBYTES];
-    uint8_t tx_key[crypto_kx_SESSIONKEYBYTES];
-    uint64_t rx_nonce;
-    uint64_t tx_nonce;
-
-    int error_code;
-};
-
+ 
+  #include "include/connectionTabbel.h"
 struct epoll_event events[MAX_EVENTS];
 static volatile sig_atomic_t running = 1;
 
@@ -90,10 +58,6 @@ void makeNonBlocking(int fd)
                       continue;
                   }
 
-                    if (conn_fd == CLIENT_STATE_FLUSH_AND_CLOSE) {
-                      perror("Client terminated connection");
-                      close(conn_fd);
-                      continue;
                   close(conn_fd); /* tillfälligt */
               }
           }
