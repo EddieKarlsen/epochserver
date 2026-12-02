@@ -22,9 +22,12 @@ enum ConnectionState
     CONN_ERROR
 };
 
+struct device; // definieras i deviceRegistry.h
+
 struct client
 {
     int fd;
+    struct device *dev; // NULL tills handskakningen lyckats
     enum ConnectionState state;
     time_t deadline;
     uint8_t rx_buf[PAYLOAD_BUF_SIZE];

@@ -3,12 +3,13 @@ BUILD     ?= debug
 BUILD_DIR := build/$(BUILD)
 
 CC  := gcc
-SRC := $(wildcard *.c)
+SRC := $(wildcard *.c src/*.c)
 OBJ := $(SRC:%.c=$(BUILD_DIR)/%.o)
 DEP := $(OBJ:.o=.d)
 
 # c17 + POSIX: strikt C, men med socket-API:t tillgängligt
-CPPFLAGS := -D_POSIX_C_SOURCE=200809L -MMD -MP
+# -Iinclude gör att headers kan inkluderas med bara filnamnet
+CPPFLAGS := -D_POSIX_C_SOURCE=200809L -Iinclude -MMD -MP
 CFLAGS   := -std=c17
 
 WARNINGS := -Wall -Wextra -Werror -Wpedantic \
@@ -69,11 +70,10 @@ run: all
 $(BUILD_DIR)/$(TARGET): $(OBJ)
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
+# $(@D) är katalogen för målfilen, t.ex. build/debug/src för src/*.c
+$(BUILD_DIR)/%.o: %.c
+	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
-
-$(BUILD_DIR):
-	mkdir -p $@
 
 clean:
 	rm -rf build

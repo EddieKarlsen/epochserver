@@ -16,7 +16,7 @@
 
 //att fixa nästa ggn som kodning sker
 void conn_table_init(struct connection_table *table){
-
+    (void)table; // tillfälligt, tysta -Wunused-parameter tills funktionen skrivs
 }
 
 struct client *conn_alloc(
