@@ -5,16 +5,17 @@
 #include <stddef.h>
 #include <time.h>
 #include <sodium.h>
-
 //globals
 #define LISTEN_PORT 8080
 #define PAYLOAD_BUF_SIZE 1024
 #define MAX_CLIENTS 10
+#define FD_NONE (-1)
+
 enum { MAX_EVENTS = 10 };
 
 enum ConnectionState
 {
-    CONN_FREE,
+    CONN_FREE = 0,
     CONN_ACCEPTED,
     CONN_HANDSHAKE,
     CONN_ESTABLISHED,

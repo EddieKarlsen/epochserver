@@ -14,17 +14,33 @@
 
   #include "../include/connectionTabbel.h"
 
-//att fixa nästa ggn som kodning sker
 void conn_table_init(struct connection_table *table){
-    (void)table; // tillfälligt, tysta -Wunused-parameter tills funktionen skrivs
+    memset(table, 0, sizeof(*table));
+    for ( size_t i = 0; i < sizeof(table->clients) / sizeof(table->clients[0]); i++)
+    {
+       table->clients[i].fd = FD_NONE;
+    }
+    
 }
 
-struct client *conn_alloc(
-    struct connection_table *table,
-    int fd
-);
 
-void conn_free(
-    struct connection_table *table,
-    struct client *client
-);
+
+struct client *conn_alloc(struct connection_table *table, int fd
+){
+    for ( size_t i = 0; i < sizeof(table->clients) / sizeof(table->clients[0]); i++){
+        if(table->clients[i].state == CONN_FREE){
+            memset(&table->clients[i], 0, sizeof(table->clients[i]));
+            table->clients[i].fd = fd;
+            table->clients[i].state = CONN_ACCEPTED;
+            return (&table->clients[i]);
+        }
+    }
+    //todo deadline
+    return NULL;
+    
+}
+
+void conn_free(struct connection_table *table, struct client **client){
+    if()
+    return *client = NULL;
+}
