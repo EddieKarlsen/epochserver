@@ -4,6 +4,11 @@ A hobby project: a small IoT server written in C, loosely inspired by
 AWS IoT Core. It is built as a single-threaded, cooperative runtime on top of
 `epoll`, with a focus on security from the start.
 
+The cooperative runtime design is inspired by
+[Contiki-NG](https://github.com/contiki-ng/contiki-ng), the operating system
+for IoT devices, whose event-driven, cooperatively scheduled processes show
+how much can be done without threads.
+
 > **Status:** early work in progress. Expect missing features, breaking
 > changes and rough edges. This is a learning project, not production software.
 
@@ -11,7 +16,7 @@ AWS IoT Core. It is built as a single-threaded, cooperative runtime on top of
 
 - **Cooperative runtime** – one thread, one `epoll` event loop, non-blocking
   sockets. Every connection is a small state machine that never blocks the
-  others.
+  others. The approach is inspired by Contiki-NG's event-driven processes.
 - **Device communication** – talk to embedded devices (starting with
   ESP32-WROOM) using MQTT-style publish/subscribe messaging.
 - **Device shadow** – the server keeps a *reported* state (what the device last
@@ -90,6 +95,15 @@ Server/
 - [ ] MQTT-style publish/subscribe
 - [ ] Device shadow updates
 - [ ] ESP32 client
+
+## Acknowledgements
+
+- [Contiki-NG](https://github.com/contiki-ng/contiki-ng) – inspiration for the
+  event-driven, cooperative runtime.
+- [AWS IoT Core](https://aws.amazon.com/iot-core/) – inspiration for device
+  registry, MQTT messaging and device shadows.
+- [libsodium](https://libsodium.org) – the cryptography library used for the
+  handshake and message encryption.
 
 ## License
 
