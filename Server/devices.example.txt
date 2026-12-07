@@ -1,0 +1,5 @@
+# Enhetsregister för epochserver. Kopiera till devices.txt och fyll i.
+# En enhet per rad: <publik nyckel, 64 hex-tecken>  <namn>  <mac>
+# Namnet får inte innehålla mellanslag och max vara 31 tecken.
+#
+# 0000000000000000000000000000000000000000000000000000000000000000  sensor-kok  aa:bb:cc:dd:ee:ff

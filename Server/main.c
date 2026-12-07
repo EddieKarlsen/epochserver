@@ -12,11 +12,17 @@
   #include <time.h>
   #include <unistd.h>
  
-  #include "include/connectionTabbel.h"
-struct epoll_event events[MAX_EVENTS];
+  #include "connectionTabbel.h"
+  #include "deviceRegistry.h"
+
+#define DEVICE_FILE "devices.txt"
+
 static volatile sig_atomic_t running = 1;
 
-void makeNonBlocking(int fd)
+// static i en fil = den här filens enda prototyp, inget -Wmissing-prototypes.
+// unused-attributet kan tas bort när accept-loopen börjar använda funktionen.
+__attribute__((unused))
+static void makeNonBlocking(int fd)
 {
     int flags = fcntl(fd, F_GETFL, 0);
     if (flags == -1) {
@@ -71,8 +77,14 @@ int main(void){
       return EXIT_FAILURE;
     }
 
-    char buf[PAYLOAD_BUF_SIZE];
-    size_t len = sizeof(buf);
+    // static: registret är ~25 kB, för stort för att ligga på stacken
+    static struct device_registry registry;
+    if (registry_load(&registry, DEVICE_FILE) != 0) {
+        fprintf(stderr, "kunde inte läsa %s, startar inte\n", DEVICE_FILE);
+        return EXIT_FAILURE;
+    }
+    printf("%zu enheter inlästa från %s\n", registry.count, DEVICE_FILE);
+
     run_event_loop(-1, -1); // Placeholder for actual epoll_fd and listen_fd
     return 0;
 }
